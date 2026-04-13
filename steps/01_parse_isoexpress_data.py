@@ -40,4 +40,6 @@ def main():
 
     os.makedirs("data/processed", exist_ok=True)
     df.to_csv("data/processed/iso_ne_load.csv", index=False, columns=FINAL_DATA_COLUMNS)
-            
+
+if __name__ == "__main__":
+    main()

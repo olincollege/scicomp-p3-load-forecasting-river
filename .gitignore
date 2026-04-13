@@ -1,4 +1,6 @@
-data/
+data/*
+!raw.zip
 .venv/
 __pycache__/
 *.pyc
+presentation_planning.md
