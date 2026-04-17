@@ -28,7 +28,7 @@ class ForecastingModel(ABC, Generic[ModelInputData]):
         pass
 
     @abstractmethod
-    def train(self, train_data: Sequence[tuple[ModelInputData, float]]) -> None:
+    def train(self, train_data: Sequence[tuple[ModelInputData, float]], num_epochs: int, output_path: Optional[str] = None) -> None:
         """Train the model on the given training data, and save the resulting model to disk.
         train_data is intended to be the output of load_dataset('train'), and can be in any format that the model defines."""
         pass

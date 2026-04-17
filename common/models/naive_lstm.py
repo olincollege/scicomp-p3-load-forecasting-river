@@ -76,13 +76,12 @@ class NaiveLSTM(ForecastingModel):
         
         return data
     
-    def train(self, train_data: Sequence[tuple[ModelInputData, float]]):
+    def train(self, train_data: Sequence[tuple[ModelInputData, float]], num_epochs: int = 1000, output_path: Optional[str] = None) -> None:
         X_train, y_train = zip(*train_data)
         X_train = torch.tensor(X_train, dtype=torch.float32).to(self.device)
         y_train = torch.tensor(y_train, dtype=torch.float32).unsqueeze(1).to(self.device)
         criterion = nn.MSELoss()
         optimizer = torch.optim.Adam(self.model.parameters(), lr=1)
-        num_epochs = 1000
         try:
             for epoch in range(num_epochs):
                 self.model.train()
@@ -95,7 +94,7 @@ class NaiveLSTM(ForecastingModel):
         except KeyboardInterrupt:
             print("Training interrupted, saving model...")
         finally:
-            self.save_model()
+            self.save_model(output_path)
 
     def predict(self, test_data: Sequence[ModelInputData]) -> Sequence[float]:
         X_test = torch.tensor(test_data, dtype=torch.float32).to(self.device)
@@ -103,3 +102,5 @@ class NaiveLSTM(ForecastingModel):
         with torch.no_grad():
             outputs = self.model(input=X_test)
         return outputs.squeeze(1).tolist()
+
+model_class = NaiveLSTM

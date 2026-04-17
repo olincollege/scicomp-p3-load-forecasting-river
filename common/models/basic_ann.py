@@ -69,7 +69,7 @@ class BasicANN(ForecastingModel):
             data.append((input_data, output_data))
         return data
     
-    def train(self, train_data: Sequence[tuple[ModelInputData, float]]) -> None:
+    def train(self, train_data: Sequence[tuple[ModelInputData, float]], num_epochs: int, output_path: Optional[str] = None) -> None:
         """
         Train the model on the given training data, and save the resulting model to disk.
         train_data is intended to be the output of load_dataset('train').
@@ -81,7 +81,6 @@ class BasicANN(ForecastingModel):
         criterion = nn.MSELoss()
         optimizer = torch.optim.Adam(self.model.parameters(), lr=0.001)
 
-        num_epochs = 1000
         for epoch in range(num_epochs):
             self.model.train()
             optimizer.zero_grad()
@@ -91,7 +90,7 @@ class BasicANN(ForecastingModel):
             optimizer.step()
             print(f"Epoch {epoch+1}/{num_epochs}, Loss: {loss.item():.4f}")
         
-        self.save_model()
+        self.save_model(output_path)
 
     def predict(self, test_data: Sequence[ModelInputData]) -> list[float]:
         """
@@ -102,3 +101,5 @@ class BasicANN(ForecastingModel):
         with torch.no_grad():
             predictions = self.model(X_test).squeeze().cpu().numpy()
         return predictions.tolist()
+
+model_class = BasicANN
