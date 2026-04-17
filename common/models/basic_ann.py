@@ -12,7 +12,7 @@ from common.model import ForecastingModel
 class BasicANN(ForecastingModel):
     ModelInputData = list[float] # load at t-1, load at t-2, load at t-3, load at t-4, load at t-24, day of week, hour of day
     def __init__(self):
-        self.device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
+        self.device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu" #type: ignore # there should always be an accelerator available, even if it's "cpu"
         print(f"Using {self.device} device")
 
         # create a simple ANN model
@@ -40,17 +40,8 @@ class BasicANN(ForecastingModel):
         model.model.load_state_dict(torch.load(path))
         return model
     
-    def load_dataset(self, name: Literal['train', 'test', 'val', 'all']) -> list[tuple[ModelInputData, float]]:
-        match name:
-            case "train":
-                df = pd.read_csv("data/processed/train.csv")
-            case "test":
-                df = pd.read_csv("data/processed/test.csv")
-            case "val":
-                df = pd.read_csv("data/processed/val.csv")
-            case "all":
-                df = pd.read_csv("data/processed/iso_ne_load.csv")
-        
+    def load_dataset_from_file(self, file_path: str) -> list[tuple[ModelInputData, float]]:
+        df = pd.read_csv(file_path)
         df["datetime"] = pd.to_datetime(df["datetime"])
         df.set_index("datetime", inplace=True)
         data = []

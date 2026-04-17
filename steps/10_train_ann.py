@@ -6,7 +6,7 @@ from common.models.basic_ann import BasicANN
 
 def main():
     model = BasicANN()
-    train_data = model.load_dataset("train")
+    train_data = model.load_dataset_from_file("train")
     model.train(train_data)
     
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ import pandas as pd
 def main():
     # load the test data
     model = NaiveLSTM.load_model()
-    test_data = model.load_dataset("test")
+    test_data = model.load_dataset_from_file("test")
     predictions, rmse, mae, mape = model.predict_and_get_metrics(test_data)
 
     print(f"LSTM metrics on test set: RMSE={rmse:.4f}, MAE={mae:.4f}, MAPE={mape:.4f}%")

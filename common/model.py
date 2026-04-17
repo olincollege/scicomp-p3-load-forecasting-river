@@ -21,11 +21,25 @@ class ForecastingModel(ABC, Generic[ModelInputData]):
         pass
 
     @abstractmethod
-    def load_dataset(self, name: Literal['train', 'test', 'val', 'all']) -> Sequence[tuple[ModelInputData, float]]:
-        """Load a dataset and return it in the format for this model. The format of 
+    def load_dataset_from_file(self, file_path: str) -> Sequence[tuple[ModelInputData, float]]:
+        """Load a dataset from a file and return it in the format for this model. The format of 
         the input data is defined by the model itself, and can be anything
         that the model needs to run. It's paired with the output data, a float representing the load at time t."""
         pass
+
+    def load_dataset(self, name: Literal['train', 'test', 'val', 'all']) -> Sequence[tuple[ModelInputData, float]]:
+        """Load a dataset by name. The dataset is expected to be in the data/processed directory, and can be one of 'train', 'test', 'val', or 'all'."""
+        match name:
+            case "train":
+                path = "data/processed/train.csv"
+            case "test":
+                path = "data/processed/test.csv"
+            case "val":
+                path = "data/processed/val.csv"
+            case "all":
+                path = "data/processed/iso_ne_load.csv"
+                
+        return self.load_dataset_from_file(path)
 
     @abstractmethod
     def train(self, train_data: Sequence[tuple[ModelInputData, float]], num_epochs: int, output_path: Optional[str] = None) -> None:

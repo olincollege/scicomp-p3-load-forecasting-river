@@ -1,5 +1,5 @@
 """
-A super-basic feedforward ANN model. Intended as a baseline.
+The ANN model, but it gets the last 24 hours of load data, and the current time.
 """
 
 from typing import Literal, Literal, Optional, Sequence
@@ -12,7 +12,7 @@ from common.model import ForecastingModel
 class TimeAnd24HANN(ForecastingModel):
     ModelInputData = list[float] # load at t-[1:24], day of week, hour of day
     def __init__(self):
-        self.device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
+        self.device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu" #type: ignore # there should always be an accelerator available, even if it's "cpu"
         print(f"Using {self.device} device")
 
         # create a simple ANN model
@@ -28,28 +28,19 @@ class TimeAnd24HANN(ForecastingModel):
     
     def save_model(self, path: Optional[str] = None) -> None:
         if path is None:
-            path = "models/timeand24hour_ann.pth"
+            path = "models/time_and_24h_ann.pth"
         torch.save(self.model.state_dict(), path)
     
     @staticmethod
     def load_model(path: Optional[str] = None) -> "TimeAnd24HANN":
         if path is None:
-            path = "models/timeand24hour_ann.pth"
+            path = "models/time_and_24h_ann.pth"
         model = TimeAnd24HANN()
         model.model.load_state_dict(torch.load(path))
         return model
     
-    def load_dataset(self, name: Literal['train', 'test', 'val', 'all']) -> list[tuple[ModelInputData, float]]:
-        match name:
-            case "train":
-                df = pd.read_csv("data/processed/train.csv")
-            case "test":
-                df = pd.read_csv("data/processed/test.csv")
-            case "val":
-                df = pd.read_csv("data/processed/val.csv")
-            case "all":
-                df = pd.read_csv("data/processed/iso_ne_load.csv")
-        
+    def load_dataset_from_file(self, file_path: str) -> list[tuple[ModelInputData, float]]:
+        df = pd.read_csv(file_path)
         df["datetime"] = pd.to_datetime(df["datetime"])
         df.set_index("datetime", inplace=True)
         data = []
