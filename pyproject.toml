@@ -5,11 +5,12 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "matplotlib>=3.10.8",
-    "pandas>=3.0.2",
-    "selenium>=4.43.0",
-    "torch>=2.11.0",
-    "urllib3>=2.6.3",
+  "captum>=0.8.0",
+  "matplotlib>=3.10.8",
+  "pandas>=3.0.2",
+  "selenium>=4.43.0",
+  "torch>=2.11.0",
+  "urllib3>=2.6.3",
 ]
 
 [[tool.uv.index]]

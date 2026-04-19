@@ -14,7 +14,7 @@ def main():
     if not output_path:
         output_path = None
     
-    train_data = model.load_dataset_from_file("train")
+    train_data = model.load_dataset("train")
     model.train(train_data, num_epochs=num_epochs, output_path=output_path)
     print(f"Model trained and saved to {output_path if output_path else 'default path'}")
     

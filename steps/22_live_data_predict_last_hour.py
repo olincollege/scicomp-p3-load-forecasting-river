@@ -35,15 +35,16 @@ def main():
         latest_data = model.load_dataset_from_file(os.path.join(tmp_dir, "latest_data.csv"))
     
     print("Making prediction for the last hour...")
-    last_hour = model.predict([latest_data[-2][0]])
-    print(f"Predicted load for the last hour: {last_hour:.2f} MWh")
+    predictions = model.predict([input_data for input_data, _ in latest_data])
+    print(f"Predicted load for the last hour: {predictions[-1]:.2f} MWh")
     print(f"Actual load for the last hour: {latest_data[-1][1]:.2f} MWh")
 
     # plot the data we have, and the prediction for the last hour
     plt.figure(figsize=(6, 3))
     plt.plot(df.index, df["load_mwh"].astype(float), label="Historical Load")
+    plt.plot(df.index[-len(predictions):], predictions, label="Predicted Load", linestyle="--")
     plt.scatter(df.index[-1], latest_data[-1][1], color="blue", label="Actual Last Hour")
-    plt.scatter(df.index[-1], last_hour, color="red", label="Predicted Last Hour")
+    plt.scatter(df.index[-1], predictions[-1], color="red", label="Predicted Last Hour")
     plt.xlabel("Time")
     plt.ylabel("Load (MWh)")
     plt.title("Load Forecasting")

@@ -6,7 +6,7 @@ from common.models.naive_lstm import NaiveLSTM
 
 def main():
     model = NaiveLSTM()
-    train_data = model.load_dataset_from_file("train")
+    train_data = model.load_dataset("train")
     model.train(train_data)
     
 if __name__ == "__main__":

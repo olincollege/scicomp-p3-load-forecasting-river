@@ -11,7 +11,7 @@ import pandas as pd
 def main():
     model = ui.get_preloaded_model_interactive()
     print(f"Loaded model: {model.__class__.__name__}")
-    test_data = model.load_dataset_from_file("test")
+    test_data = model.load_dataset("test")
     predictions, rmse, mae, mape = model.predict_and_get_metrics(test_data)
     print(f"RMSE: {rmse:.4f}, MAE: {mae:.4f}, MAPE: {mape:.4f}")
 
