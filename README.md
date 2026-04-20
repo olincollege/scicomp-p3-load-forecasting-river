@@ -2,6 +2,7 @@
 This project seeks to create a short-term electricity load forecasting model, and compare it to the model discussed in "[Deep Learning-Based Short-Term Load Forecasting for Supporting Demand Response Program in Hybrid Energy System](https://doi.org/10.3390/en12173359)" by Pramono et al. (2019).
 
 ![A line chart showing actual and predicted load over time. The predicted load closely follows the actual load, with some deviations.](images/onedaycnn_narrow.png)
+`Above are the results of one of the models trained in this project (the CNN model) compared to the actual load data for several days. The predicted load closely follows the actual load, with some deviations. This is a good example of the performance of the models trained in this project.`
 
 ## Models trained
 Eight models were trained and evaluated on a dataset of electricity load from New England's Independent System Operator (ISO-NE). Models varied in topology, input data, and training time.
@@ -58,6 +59,9 @@ If you don't have `uv` installed and don't want to use it:
 3. `python main.py`
 
 Once you have the program running, you will be provided a list of steps to run. See below for what each step does.
+
+### Linux: run on the CPU
+If you're on Linux and are running into trouble with running on your GPU, you can force the usage of the CPU by opening `pyproject.toml`, removing the `-cu128` from lines 18 and 27, and replacing `cu128` with `cpu` on line 19, then running `uv sync` to update the dependencies. This will make the program run on the CPU, which should work on any machine, albeit more slowly. 
 
 ## Steps
 This project is split into several steps that can be run independently. This was done to make it easier to iterate on individual subsections of the project without having to run the entire pipeline every time. The steps are roughly in the order they are intended to be run and are categorized into data processing steps (steps 0-3), model training and eval (steps 10-12), and cross-comparison and plotting (steps 20-21). 
