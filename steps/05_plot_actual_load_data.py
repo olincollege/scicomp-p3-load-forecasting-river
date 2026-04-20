@@ -10,8 +10,9 @@ def main():
     df["datetime"] = pd.to_datetime(df["datetime"])
     df.set_index("datetime", inplace=True)
 
-    plt.figure(figsize=(12, 6))
+    fig = plt.figure()
     plt.plot(df.index, df["load_mwh"], label="Load (MWh)")
+    fig.autofmt_xdate()
     plt.title("ISO-NE Load Data")
     plt.xlabel("Date")
     plt.ylabel("Load (MWh)")

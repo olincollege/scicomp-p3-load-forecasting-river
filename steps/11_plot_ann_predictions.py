@@ -22,9 +22,10 @@ def main():
     prediction_dates = test_df.index[len(test_df) - len(predictions):]
 
     # plot the true values and the predictions
-    plt.figure(figsize=(12, 6))
+    fig = plt.figure()
     plt.plot(test_df.index, test_df["load_mwh"], label="True Values")
     plt.plot(prediction_dates, predictions, label="ANN Predictions")
+    fig.autofmt_xdate()
     plt.xlabel("Datetime")
     plt.ylabel("Load (MWh)")
     plt.title("ANN Predictions vs True Values")

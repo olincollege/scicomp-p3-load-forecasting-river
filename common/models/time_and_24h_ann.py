@@ -45,7 +45,7 @@ class TimeAnd24HANN(ForecastingModel):
         df.set_index("datetime", inplace=True)
         data = []
 
-        for i in range(168, len(df)):
+        for i in range(24, len(df)):
             input_data = [df["load_mwh"].iloc[i-j] for j in range(1, 25)]
             input_data.append(df.index[i].dayofweek)
             input_data.append(df.index[i].hour)

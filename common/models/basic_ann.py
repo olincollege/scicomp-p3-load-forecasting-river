@@ -46,7 +46,7 @@ class BasicANN(ForecastingModel):
         df.set_index("datetime", inplace=True)
         data = []
 
-        for i in range(168, len(df)):
+        for i in range(24, len(df)):
             input_data = [
                 df["load_mwh"].iloc[i-1],
                 df["load_mwh"].iloc[i-2],

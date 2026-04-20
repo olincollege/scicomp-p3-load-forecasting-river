@@ -16,7 +16,7 @@ class Only24HourANN(ForecastingModel):
         print(f"Using {self.device} device")
 
         # create a simple ANN model
-        # inputs: load at t-1, load at t-2, load at t-3, load at t-4, load at t-24, day of week, hour of day
+        # inputs: load at t-1 to load at t-24
         # outputs: load at t
         model = nn.Sequential(
             nn.Linear(24, 16),
@@ -47,7 +47,7 @@ class Only24HourANN(ForecastingModel):
         df.set_index("datetime", inplace=True)
         data = []
 
-        for i in range(168, len(df)):
+        for i in range(24, len(df)):
             input_data = [df["load_mwh"].iloc[i-j] for j in range(1, 25)]
             output_data = df["load_mwh"].iloc[i]
             data.append((input_data, output_data))
