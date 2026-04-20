@@ -5,7 +5,12 @@ Split the processed dataset into training, test, and validation sets, and save t
 import pandas as pd
 
 def main():
-    df = pd.read_csv("data/processed/iso_ne_load.csv")
+    try:
+        df = pd.read_csv("data/processed/iso_ne_load.csv")
+    except FileNotFoundError:
+        print("Processed data file not found. Please run step 1 to parse the ISO-NE data.")
+        return
+
     df["datetime"] = pd.to_datetime(df["datetime"])
     df.set_index("datetime", inplace=True)
 

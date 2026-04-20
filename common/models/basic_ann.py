@@ -41,7 +41,11 @@ class BasicANN(ForecastingModel):
         return model
     
     def load_dataset_from_file(self, file_path: str) -> list[tuple[ModelInputData, float]]:
-        df = pd.read_csv(file_path)
+        try:
+            df = pd.read_csv(file_path)
+        except FileNotFoundError:
+            raise FileNotFoundError(f"Could not find dataset file {file_path}. Make sure you've extracted/downloaded and partitioned your data.")
+        
         df["datetime"] = pd.to_datetime(df["datetime"])
         df.set_index("datetime", inplace=True)
         data = []

@@ -14,6 +14,8 @@ def get_model_class_interactive() -> type[ForecastingModel]:
     model_class = None
     models_dir = "common/models"
     model_files = [f for f in os.listdir(models_dir) if f.endswith(".py") and f != "__init__.py"]
+    model_files.sort()  # sort alphabetically
+    model_files.sort(key=lambda f: f.split("_")[-1]) # sort by the topology, so that e.g. *_ann.py are grouped together
     while model_class is None:
         model_choice = input(f"Enter the number for the model to load from the following options:\n{'\n'.join(f'{i+1}: {f}' for i, f in enumerate(model_files))}\n")
         if model_choice not in [str(i+1) for i in range(len(model_files))]:

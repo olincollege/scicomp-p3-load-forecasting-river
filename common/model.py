@@ -66,7 +66,7 @@ class ForecastingModel(ABC, Generic[ModelInputData]):
 
     def get_mape(self, predictions: Sequence[float], actuals: Sequence[float]) -> float:
         """Calculate the mean absolute percentage error of the predictions."""
-        return sum(abs(p - a) / a for p, a in zip(predictions, actuals)) / len(predictions)
+        return 100.0 * sum(abs(p - a) / a for p, a in zip(predictions, actuals)) / len(predictions)
     
     def predict_and_get_metrics(self, test_data: Sequence[tuple[ModelInputData, float]]) -> tuple[Sequence[float], float, float, float]:
         """Predict the load for the given test data, and calculate the MAPE of the predictions.

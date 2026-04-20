@@ -32,7 +32,7 @@ def main():
     print("Model Performance on Test Set:")
     print(f"{'Model':<30} {'RMSE':<10} {'MAE':<10} {'MAPE':<10}")
     for model_name, rmse, mae, mape in results:
-        print(f"{model_name:<30} {rmse:<10.1f} {mae:<10.1f} {mape:<10.4f}")
+        print(f"{model_name:<30} {rmse:<10.1f} {mae:<10.1f} {mape:<10.2f}")
 
 if __name__ == "__main__":
     main()

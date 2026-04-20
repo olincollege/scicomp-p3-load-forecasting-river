@@ -8,6 +8,7 @@ dependencies = [
   "captum>=0.8.0",
   "matplotlib>=3.10.8",
   "pandas>=3.0.2",
+  "pytest>=9.0.3",
   "selenium>=4.43.0",
   "torch>=2.11.0",
   "urllib3>=2.6.3",
@@ -17,6 +18,9 @@ dependencies = [
 name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
 explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
 
 [tool.uv.sources]
 torch = [

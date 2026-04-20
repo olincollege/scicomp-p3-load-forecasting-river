@@ -20,26 +20,27 @@ A convolutional neural network (CNN) was trained that took the past 24 hours of 
 ## Results
 The models above were compared to the benchmarks reported to the paper. Metrics used were root mean square error (RMSE), mean absolute error (MAE), and mean absolute percentage error (MAPE). The results are summarized in the table below:
 
+
 | Model | RMSE (MWh) | MAE (MWh) | MAPE (%) |
 | --- | --- | --- | --- |
-| Benchmark 1 (Pramono et al., 2019) | 85.1 | 59.0 | 0.4000 |
-| Benchmark 2 (Pramono et al., 2019) | 85.3 | 62.2 | 0.4600 |
-| Basic ANN (insufficient training) | 666.3 | 518.3 | 0.0390 |
-| Basic ANN | 337.6 | 252.7 | 0.0191 |
-| Basic ANN (extra training) | 307.1 | 226.1 | 0.0171 |
-| Naive LSTM | 2439.6 | 1969.9 | 0.1471 |
-| LSTM (24h input) | 2522.0 | 2015.3 | 0.1490 |
-| CNN | 264.1 | 197.8 | 0.0151 |
-| ANN (only 24h input) | 276.7 | 206.7 | 0.0158 |
-| ANN (time + 24h input) | 277.0 | 206.5 | 0.0157 |
+| Basic ANN (insufficient training) | 666.3 | 518.3 | 3.98 |
+| Basic ANN | 337.6 | 252.7 | 1.91 |
+| Basic ANN (extra training) | 307.1 | 226.1 | 1.71 |
+| Naive LSTM | 2439.6 | 1969.9 | 14.71 |
+| LSTM (24h input) | 2522.0 | 2015.3 | 14.90 |
+| CNN | 264.1 | 197.8 | 1.51 |
+| ANN (only 24h input) | 276.7 | 206.7 | 1.57 |
+| ANN (time + 24h input) | 277.0 | 206.5 | 1.57 |
+| Benchmark 1 (Pramono et al., 2019) | 85.1 | 59.0 | 0.40 |
+| Benchmark 2 (Pramono et al., 2019) | 85.3 | 62.2 | 0.46|
 
-The best results were achieved by the CNN model, which significantly outperformed the benchmarks in MAPE and, while not exceeding the benchmark RMSE and MAE, was best among my models. The ANN models also performed well, with the time + 24h input model slightly outperforming the rest. The LSTM models performed very poorly. This is almost certainly due to a fundamental misunderstanding of how LSTMs work. Ultimately, the CNN model would be recommended for use in a real-world application, as it is the best-performing model produced.
+The best results were achieved by the CNN model, which, while not exceeding the benchmark metrics, was best among my models in all metrics. The ANN models also performed well, with the time + 24h input model slightly outperforming the rest. The LSTM models performed very poorly. This is almost certainly due to a fundamental misconfiguration in the training or setup of these models. Ultimately, the CNN model would be recommended for use in a real-world application, as it is the best-performing model produced.
 
 ## Strengths and Weaknesses
-This project ultimately provides a few reasonably functional short-term load forecasters that are competitive with the benchmarks provided in the paper. They are very simple models that are very fast to train, and the interface is relatively user-friendly. It would be reasonable to use this forecaster e.g. to make decisions about when to charge or discharge a non-critical battery system in order to minimize electricity costs. However, this forecaster has not been validated stringently enough to be useable for critical applications. Additionally, it should not be used for forecasting in other regions without retraining on local data, as the models are likely to have learned patterns specific to the ISO-NE region.
+This project ultimately provides a few reasonably functional short-term load forecasters that are competitive with the benchmarks provided in the paper. While not nearly as accurate as other available models, they are very simple models that are very fast to train, and the interface is relatively user-friendly. It would be reasonable to use this forecaster e.g. to make decisions about when to charge or discharge a non-critical battery system in order to minimize electricity costs. However, this forecaster has not been validated stringently enough to be useable for critical applications. Additionally, it should not be used for forecasting in other regions without retraining on local data, as the models are likely to have learned patterns specific to the ISO-NE region.
 
 ## Testing and correctness
-The testing philosophy for this project is that as long as the metric calculations are shown to be correct, the correctness of a given model is shown by its performance on the metrics. To that end, Pytest unit tests verify the RMSE, MAE, and MAPE calculations in `model.py`. Additionally, model correctness is validated qualitatively by visual inspection of the results with Step 11. Some additional Pytest unit tests exist, but these are more for regression testing than for verifying correctness.
+The testing philosophy for this project is that as long as the metric calculations are shown to be correct, the correctness of a given model is shown by its performance on the metrics. To that end, Pytest unit tests verify the RMSE, MAE, and MAPE calculations in `model.py`. Additionally, model correctness is validated qualitatively by visual inspection of the results with Step 11. Some additional Pytest unit tests exist that mostly make sure that steps run without errors, but these are more for convenience and regression testing than for verifying correctness.
 
 ## Usage
 ### Prerequisite: Download data

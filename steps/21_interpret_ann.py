@@ -1,6 +1,8 @@
 """
 This file is completely AI-generated. It was well beyond my own ability to write in the time I had,
-but I wanted to make an _attempt_ at interpretability. It's *fine*.
+but I wanted to make an _attempt_ at interpretability. It works, but I really don't understand what's
+going on in here - I figured it was better to include it in the end, since I plan to touch on the 
+results in the presentation, but I'm not sure that was the right choice.
 
 Run global feature attribution for ANN models.
 
