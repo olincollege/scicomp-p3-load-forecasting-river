@@ -9,9 +9,8 @@ import os
 
 STEPS_CATEGORIES = {
     '0': "Data loading and preprocessing",
-    '1': "Specific model training and evaluation",
-    '2': "Generalized model training and evaluation",
-    '3': "Visualization and reporting"
+    '1': "Model training and evaluation",
+    '2': "Cross-comparison and analysis"
 }
 
 def main():

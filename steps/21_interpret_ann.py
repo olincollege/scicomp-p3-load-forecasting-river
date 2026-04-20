@@ -517,7 +517,7 @@ def main() -> None:
     model = ui.get_preloaded_model_interactive()
     if not isinstance(model, (BasicANN, Only24HourANN, TimeAnd24HANN)):
         print(
-            "Step 12 currently supports ANN models only: "
+            "This interpreter currently supports ANN models only: "
             "BasicANN, Only24HourANN, TimeAnd24HANN."
         )
         print(f"Selected model was: {model.__class__.__name__}")
