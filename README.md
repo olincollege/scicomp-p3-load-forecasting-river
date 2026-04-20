@@ -33,9 +33,13 @@ The models above were compared to the benchmarks reported to the paper. Metrics 
 | ANN (only 24h input) | 276.7 | 206.7 | 0.0158 |
 | ANN (time + 24h input) | 277.0 | 206.5 | 0.0157 |
 
-The best results were achieved by the CNN model, which significantly outperformed the benchmarks in MAPE and, while not exceeding the benchmark RMSE and MAE, was best mof my models. The ANN models also performed well, with the time + 24h input model slightly outperforming the rest. The LSTM models performed very poorly. This is almost certainly due to a fundamental misunderstanding of how LSTMs work.
+The best results were achieved by the CNN model, which significantly outperformed the benchmarks in MAPE and, while not exceeding the benchmark RMSE and MAE, was best among my models. The ANN models also performed well, with the time + 24h input model slightly outperforming the rest. The LSTM models performed very poorly. This is almost certainly due to a fundamental misunderstanding of how LSTMs work. Ultimately, the CNN model would be recommended for use in a real-world application, as it is the best-performing model produced.
 
 ## Strengths and Weaknesses
+This project ultimately provides a few reasonably functional short-term load forecasters that are competitive with the benchmarks provided in the paper. They are very simple models that are very fast to train, and the interface is relatively user-friendly. It would be reasonable to use this forecaster e.g. to make decisions about when to charge or discharge a non-critical battery system in order to minimize electricity costs. However, this forecaster has not been validated stringently enough to be useable for critical applications. Additionally, it should not be used for forecasting in other regions without retraining on local data, as the models are likely to have learned patterns specific to the ISO-NE region.
+
+## Testing and correctness
+The testing philosophy for this project is that as long as the metric calculations are shown to be correct, the correctness of a given model is shown by its performance on the metrics. To that end, Pytest unit tests verify the RMSE, MAE, and MAPE calculations in `model.py`. Additionally, model correctness is validated qualitatively by visual inspection of the results with Step 11. Some additional Pytest unit tests exist, but these are more for regression testing than for verifying correctness.
 
 ## Usage
 ### Prerequisite: Download data
@@ -55,10 +59,53 @@ If you don't have `uv` installed and don't want to use it:
 
 Once you have the program running, you will be provided a list of steps to run. See below for what each step does.
 
-You will often be offered a choice of classifiers or datasets. The various options for these are discussed below.
-
 ## Steps
+This project is split into several steps that can be run independently. This was done to make it easier to iterate on individual subsections of the project without having to run the entire pipeline every time. The steps are roughly in the order they are intended to be run and are categorized into data processing steps (steps 0-3), model training and eval (steps 10-12), and cross-comparison and plotting (steps 20-21). 
 
+### Step 00: Download data
+This step scrapes the past 7 years of hourly load data from the ISO New England website. This is a fragile step that may break if the website changes its structure, and it takes about 30 minutes to run. It is not recommended or necessary to run this step, as the data is already provided in the `data/raw.zip` file. However, it is included as a reference for how the data was obtained.
 
+### Step 01: Preprocess data
+This step takes the raw data from ISO-NE and translates it into a single CSV that includes only the timestamp and the load. 
+Run this once, to generate the `data/processed/iso_ne_load.csv` file. After that, you can skip this step and use the processed CSV directly.
 
+Depends on either step 00 or the extraction of the `data/raw.zip` file.
 
+### Step 02: Split data
+This step splits the processed data into training, test, and validation sets with an 80-10-10 split. The training set is used to train the models, the test set is used to evaluate the models during development, and the validation set is used to evaluate the final performance of the models.
+Run this once, to generate the `data/processed/train.csv`, `data/processed/test.csv`, and `data/processed/val.csv` files. After that, you can skip this step and use the split CSV files directly.
+
+Depends on step 01.
+
+### Step 03: Plot actual load data
+This step generates a line plot of the actual load data over time. This is useful for visualizing the raw data and making sure that it has been downloaded correctly. It should look something like this:
+![A line chart showing the actual load over time. The load fluctuates throughout the day and across different days, with some seasonal patterns visible.](images/raw_data.png)
+Running this step is optional.
+
+Depends on step 01.
+
+### Step 10: Train model
+This step trains a model on the training data. You will be prompted to select which model you want to train, and the model will be trained for a specified number of epochs. The trained model will be saved to disk for later evaluation. The models are all very small, so training should take a few minutes at most. 10,000 epochs is usually a good place to start.
+Run this step once for each model you want to use, or use the pre-trained models distributed with the project in the `models/` directory.
+
+Depends on step 02.
+
+### Step 11: Plot model predictions
+This step generates a comparison line plot of the actual load vs the predicted load for the test data, as well as computing the RMSE, MAE, and MAPE metrics for the model. This is useful for visualizing how well the model is performing and identifying any patterns in the errors.
+
+Depends on step 10, or use the pre-trained models.
+
+### Step 12: Live data predict
+This step walks the user through downloading the latest data from ISO-NE and runs a model on it to make a comparison for what the load should be for this hour.
+
+Depends on step 10, or use the pre-trained models.
+
+### Step 20: Compare models
+This step computes the error metrics (RMSE, MAE, MAPE) for all the models on the verification set and compares them to the results from the paper. This is useful for evaluating the performance of the models and seeing how they stack up against the benchmarks.
+
+Depends on step 10, or use the pre-trained models.
+
+### Step 21: Interpret ANN
+This step tries to explain what features in the input data a given model relies on most. It only works for the ANN family of models (not the LSTMs or the CNN). It is somewhat separate from the rest of the pipeline, and outputs its charts to `data/interpretability`. This is useful for understanding how the model is making its predictions.
+
+Depends on step 10, or use the pre-trained ANN models.
