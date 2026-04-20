@@ -29,7 +29,7 @@ def main():
     driver.get("https://www.iso-ne.com/isoexpress/web/reports/load-and-demand/-/tree/dmnd-rt-hourly-sys")
 
 
-    current_start_date = datetime.datetime(2025, 12, 9)
+    current_start_date = datetime.datetime.now() 
     while current_start_date > datetime.datetime.now() - datetime.timedelta(days=365*7):
         if os.path.exists(os.path.expanduser("~/Downloads/historical.zip")):
             print("Removing existing historical.zip file...")

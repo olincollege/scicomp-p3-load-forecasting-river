@@ -36,7 +36,7 @@ class TimeAnd24HANN(ForecastingModel):
         if path is None:
             path = "models/time_and_24h_ann.pth"
         model = TimeAnd24HANN()
-        model.model.load_state_dict(torch.load(path))
+        model.model.load_state_dict(torch.load(path, map_location='cpu'))
         return model
     
     def load_dataset_from_file(self, file_path: str) -> list[tuple[ModelInputData, float]]:

@@ -20,17 +20,16 @@ A convolutional neural network (CNN) was trained that took the past 24 hours of 
 ## Results
 The models above were compared to the benchmarks reported to the paper. Metrics used were root mean square error (RMSE), mean absolute error (MAE), and mean absolute percentage error (MAPE). The results are summarized in the table below:
 
-
 | Model | RMSE (MWh) | MAE (MWh) | MAPE (%) |
 | --- | --- | --- | --- |
-| Basic ANN (insufficient training) | 666.3 | 518.3 | 3.98 |
-| Basic ANN | 337.6 | 252.7 | 1.91 |
-| Basic ANN (extra training) | 307.1 | 226.1 | 1.71 |
-| Naive LSTM | 2439.6 | 1969.9 | 14.71 |
+| Basic ANN (insufficient training) | 749.8 | 570.5 | 4.37 |
+| Basic ANN | 325.6 | 244.4 | 1.89 |
+| Basic ANN (extra training) | 291.3 | 215.8 | 1.68 |
+| Naive LSTM | 2729.7 | 2133.2 | 16.53 |
 | LSTM (24h input) | 2522.0 | 2015.3 | 14.90 |
-| CNN | 264.1 | 197.8 | 1.51 |
-| ANN (only 24h input) | 276.7 | 206.7 | 1.57 |
-| ANN (time + 24h input) | 277.0 | 206.5 | 1.57 |
+| CNN | 254.1 | 190.3 | 1.49 |
+| ANN (only 24h input) | 265.2 | 199.2 | 1.56 |
+| ANN (time + 24h input) | 266.2 | 199.4 | 1.55 |
 | Benchmark 1 (Pramono et al., 2019) | 85.1 | 59.0 | 0.40 |
 | Benchmark 2 (Pramono et al., 2019) | 85.3 | 62.2 | 0.46|
 
@@ -44,7 +43,7 @@ The testing philosophy for this project is that as long as the metric calculatio
 
 ## Usage
 ### Prerequisite: Download data
-Unzip the `data/raw.zip` file into `data/raw/` to get the raw data. If you want to get the data from scratch, then run step 0 to scrape the past 7 years of data from the [ISO New England website](https://www.iso-ne.com/isoexpress/web/reports/load-and-demand/-/tree/dmnd-rt-hourly-sys). This step is fragile and will take ~30 minutes.
+Unzip the `data/raw.zip` file into `data/raw/` to get the raw data (note: make sure you don't accidentally put the data in `data/` or `data/raw/raw/`). If you want to get the data from scratch, then run step 0 to scrape the past 7 years of data from the [ISO New England website](https://www.iso-ne.com/isoexpress/web/reports/load-and-demand/-/tree/dmnd-rt-hourly-sys). This step is fragile and will take ~30 minutes.
 
 
 ### (with `uv`)

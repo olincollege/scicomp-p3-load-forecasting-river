@@ -21,15 +21,15 @@ def main():
         for file in weight_files:
             print(f"Found weight file for {model_name}: {file}")
             model = model_class.load_model(os.path.join("models", file))
-            test_data = model.load_dataset("test")
-            _, rmse, mae, mape = model.predict_and_get_metrics(test_data)
+            val_data = model.load_dataset("val")
+            _, rmse, mae, mape = model.predict_and_get_metrics(val_data)
             results.append((file, rmse, mae, mape))
     
     results.append(("Benchmark (ISO-NE 1)", 85.12, 58.96, 0.4))
     results.append(("Benchmark (ISO-NE 2)", 85.31, 62.23, 0.46))
     
     print("\n-----------------------------------------")
-    print("Model Performance on Test Set:")
+    print("Model Performance on Validation Set:")
     print(f"{'Model':<30} {'RMSE':<10} {'MAE':<10} {'MAPE':<10}")
     for model_name, rmse, mae, mape in results:
         print(f"{model_name:<30} {rmse:<10.1f} {mae:<10.1f} {mape:<10.2f}")

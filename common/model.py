@@ -58,14 +58,20 @@ class ForecastingModel(ABC, Generic[ModelInputData]):
 
     def get_rmse(self, predictions: Sequence[float], actuals: Sequence[float]) -> float:
         """Calculate the root mean square error of the predictions."""
+        if len(predictions) != len(actuals):
+            raise ValueError("Predictions and actuals must be the same length to calculate RMSE.")
         return math.sqrt(sum((p - a) ** 2 for p, a in zip(predictions, actuals)) / len(predictions))
     
     def get_mae(self, predictions: Sequence[float], actuals: Sequence[float]) -> float:
         """Calculate the mean absolute error of the predictions."""
+        if len(predictions) != len(actuals):
+            raise ValueError("Predictions and actuals must be the same length to calculate MAE.")
         return sum(abs(p - a) for p, a in zip(predictions, actuals)) / len(predictions)
 
     def get_mape(self, predictions: Sequence[float], actuals: Sequence[float]) -> float:
         """Calculate the mean absolute percentage error of the predictions."""
+        if len(predictions) != len(actuals):
+            raise ValueError("Predictions and actuals must be the same length to calculate MAPE.")
         return 100.0 * sum(abs(p - a) / a for p, a in zip(predictions, actuals)) / len(predictions)
     
     def predict_and_get_metrics(self, test_data: Sequence[tuple[ModelInputData, float]]) -> tuple[Sequence[float], float, float, float]:

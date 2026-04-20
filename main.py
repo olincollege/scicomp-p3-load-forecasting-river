@@ -47,6 +47,9 @@ def main():
     step_module.main()
     print()
     print("============= Step complete =============")
+    if len(sys.argv) >= 2:
+        print("Exiting since a step was provided as a command line argument.")
+        sys.exit(0)
     cont_choice = input("Run another step? (y/n): ")
     if cont_choice.lower() != 'y':
         print("Exiting.")

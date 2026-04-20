@@ -43,7 +43,7 @@ class NaiveLSTM(ForecastingModel):
         if path is None:
             path = "models/naive_lstm.pth"
         model = NaiveLSTM()
-        model.model.load_state_dict(torch.load(path))
+        model.model.load_state_dict(torch.load(path, map_location='cpu'))
         return model
     
     def load_dataset_from_file(self, file_path: str) -> list[tuple[ModelInputData, float]]:

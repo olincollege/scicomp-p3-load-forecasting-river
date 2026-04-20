@@ -40,3 +40,14 @@ def test_metrics_imperfect():
     assert abs(rmse - 0.7071) < 0.01
     assert mae == 0.5
     assert mape == 50
+
+def test_metrics_nonequal_length():
+    model = DummyModel()
+    predictions = [1, 2, 3]
+    actuals = [1, 2]
+    with pytest.raises(ValueError):
+        _ = model.get_mape(predictions, actuals)
+    with pytest.raises(ValueError):
+        _ = model.get_mae(predictions, actuals)
+    with pytest.raises(ValueError):
+        _ = model.get_rmse(predictions, actuals)

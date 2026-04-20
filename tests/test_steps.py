@@ -6,6 +6,7 @@ import sys
 import matplotlib.pyplot as plt
 import main
 import pytest
+import os
 
 @pytest.mark.parametrize(
     ("step", "raw_inputs"),
@@ -22,6 +23,12 @@ import pytest
     ids=lambda val: f"{'step-' + val if isinstance(val, str) else ''}"
 )
 def test_steps_run_smoothly(monkeypatch, tmp_path, step, raw_inputs):
+    # confirm that data has been downloaded before running any steps
+    try:
+        data_files = [f for f in os.listdir("data/raw") if f.startswith("rt_hourlysysload_")]
+        assert data_files, "No data files found in data/raw. Please unzip data/raw.zip so that all the rt_hourlysysload* files are in data/raw/ or run step 0 to scrape the data."
+    except FileNotFoundError:
+        pytest.fail("data/raw directory not found. Please unzip data/raw.zip so that all the rt_hourlysysload* files are in data/raw/ or run step 0 to scrape the data.")
     resolved_inputs = [
         str(tmp_path / "test_model.pth") if value == "__TMP_MODEL_PATH__" else value
         for value in raw_inputs
