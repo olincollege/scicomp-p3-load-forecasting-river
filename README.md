@@ -1,8 +1,8 @@
-## Project goal
-This project seeks to create a short-term electricity load forecasting model, and compare it to the model discussed in "[Deep Learning-Based Short-Term Load Forecasting for Supporting Demand Response Program in Hybrid Energy System](https://doi.org/10.3390/en12173359)" by Pramono et al. (2019).
+## Problem and project goal
+When planning how to utilize electricity resources (like power plants, batteries, and transmission lines), it is useful to have a prediction for what the demand will be for electricity over the next few hours. This is called short-term load forecasting. This project seeks to create a short-term load forecasting model for the ISO New England region, and compare it to the model discussed in "[Deep Learning-Based Short-Term Load Forecasting for Supporting Demand Response Program in Hybrid Energy System](https://doi.org/10.3390/en12173359)" by Pramono et al. (2019).
 
 ![A line chart showing actual and predicted load over time. The predicted load closely follows the actual load, with some deviations.](images/onedaycnn_narrow.png)
-`Above are the results of one of the models trained in this project (the CNN model) compared to the actual load data for several days. The predicted load closely follows the actual load, with some deviations. This is a good example of the performance of the models trained in this project.`
+Above are the results of one of the models trained in this project (the CNN model) compared to the actual load data for several days. The predicted load closely follows the actual load, with some deviations. This is a good example of the performance of the models trained in this project.
 
 ## Models trained
 Eight models were trained and evaluated on a dataset of electricity load from New England's Independent System Operator (ISO-NE). Models varied in topology, input data, and training time.
@@ -19,25 +19,25 @@ Two models were trained using long short-term memory (LSTM) topology. Both model
 A convolutional neural network (CNN) was trained that took the past 24 hours of load data as input to two 1D convolutional layers followed by a linear layer to produce the output.
 
 ## Results
-The models above were compared to the benchmarks reported to the paper. Metrics used were root mean square error (RMSE), mean absolute error (MAE), and mean absolute percentage error (MAPE). The results are summarized in the table below:
+The models above were compared to the benchmarks reported to the paper. Metrics used were root mean square error (RMSE), mean absolute error (MAE), and mean absolute percentage error (MAPE). Lower is better for all three metrics. The results are summarized in the table below:
 
 | Model | RMSE (MWh) | MAE (MWh) | MAPE (%) |
 | --- | --- | --- | --- |
 | Basic ANN (insufficient training) | 749.8 | 570.5 | 4.37 |
 | Basic ANN | 325.6 | 244.4 | 1.89 |
 | Basic ANN (extra training) | 291.3 | 215.8 | 1.68 |
+| ANN (only 24h input) | 265.2 | 199.2 | 1.56 |
+| ANN (time + 24h input) | 266.2 | 199.4 | 1.55 |
 | Naive LSTM | 2729.7 | 2133.2 | 16.53 |
 | LSTM (24h input) | 2522.0 | 2015.3 | 14.90 |
 | CNN | 254.1 | 190.3 | 1.49 |
-| ANN (only 24h input) | 265.2 | 199.2 | 1.56 |
-| ANN (time + 24h input) | 266.2 | 199.4 | 1.55 |
 | Benchmark 1 (Pramono et al., 2019) | 85.1 | 59.0 | 0.40 |
 | Benchmark 2 (Pramono et al., 2019) | 85.3 | 62.2 | 0.46|
 
-The best results were achieved by the CNN model, which, while not exceeding the benchmark metrics, was best among my models in all metrics. The ANN models also performed well, with the time + 24h input model slightly outperforming the rest. The LSTM models performed very poorly. This is almost certainly due to a fundamental misconfiguration in the training or setup of these models. Ultimately, the CNN model would be recommended for use in a real-world application, as it is the best-performing model produced.
+The best results were achieved by the CNN model, which, while not exceeding the benchmark metrics, was best among my models in all metrics. The properly-trained ANN models also performed well, with the time + 24h input model slightly outperforming the rest. The LSTM models performed very poorly. This is almost certainly due to a fundamental misconfiguration in the training or setup of these models. Ultimately, the CNN model would be recommended for use in a real-world application, as it is the best-performing model produced.
 
 ## Strengths and Weaknesses
-This project ultimately provides a few reasonably functional short-term load forecasters that are competitive with the benchmarks provided in the paper. While not nearly as accurate as other available models, they are very simple models that are very fast to train, and the interface is relatively user-friendly. It would be reasonable to use this forecaster e.g. to make decisions about when to charge or discharge a non-critical battery system in order to minimize electricity costs. However, this forecaster has not been validated stringently enough to be useable for critical applications. Additionally, it should not be used for forecasting in other regions without retraining on local data, as the models are likely to have learned patterns specific to the ISO-NE region.
+This project ultimately provides a few reasonably functional short-term load forecasters that are competitive with the benchmarks provided in the paper. While not nearly as accurate as other available models, they are very simple models that are very fast to train, and the interface is relatively user-friendly. It would be reasonable to use this forecaster e.g. to make decisions about when to charge or discharge a non-critical battery system in order to minimize electricity costs. However, this forecaster has not been validated stringently enough to be trusted for critical applications. Additionally, it should not be used for forecasting in other regions without retraining on local data, as the models are likely to have learned patterns specific to the ISO-NE region.
 
 ## Testing and correctness
 The testing philosophy for this project is that as long as the metric calculations are shown to be correct, the correctness of a given model is shown by its performance on the metrics. To that end, Pytest unit tests verify the RMSE, MAE, and MAPE calculations in `model.py`. Additionally, model correctness is validated qualitatively by visual inspection of the results with Step 11. Some additional Pytest unit tests exist that mostly make sure that steps run without errors, but these are more for convenience and regression testing than for verifying correctness.
@@ -89,23 +89,25 @@ Running this step is optional.
 Depends on step 01.
 
 ### Step 10: Train model
-This step trains a model on the training data. You will be prompted to select which model you want to train, and the model will be trained for a specified number of epochs. The trained model will be saved to disk for later evaluation. The models are all very small, so training should take a few minutes at most. 10,000 epochs is usually a good place to start.
+This step trains a model on the training data. You will be prompted to select which model you want to train, and the model will be trained for a specified number of epochs. The trained model will be saved to disk for later evaluation. The models are all very small, so training should take a few minutes at most. 10,000 epochs is usually a good place to start. If the loss is still decreasing at that point, you can try training for more epochs to see if the performance improves.
 Run this step once for each model you want to use, or use the pre-trained models distributed with the project in the `models/` directory.
 
 Depends on step 02.
 
 ### Step 11: Plot model predictions
-This step generates a comparison line plot of the actual load vs the predicted load for the test data, as well as computing the RMSE, MAE, and MAPE metrics for the model. This is useful for visualizing how well the model is performing and identifying any patterns in the errors.
+This step generates a comparison line plot of the actual load vs the predicted load for the test data, as well as computing the RMSE, MAE, and MAPE metrics for the model. This is useful for visualizing how well the model is performing and identifying any patterns in the errors. You can zoom into specific regions with the magnifying glass tool in the bottom toolbar. It should look something like this:
+![](images/step11-results.png)
 
 Depends on step 10, or use the pre-trained models.
 
 ### Step 12: Live data predict
-This step walks the user through downloading the latest data from ISO-NE and runs a model on it to make a comparison for what the load should be for this hour.
+This step walks the user through downloading the latest data from ISO-NE and runs a model on it to make a comparison for what the load should be for this hour. It should look something like this:
+![](images/prediction.png)
 
 Depends on step 10, or use the pre-trained models.
 
 ### Step 20: Compare models
-This step computes the error metrics (RMSE, MAE, MAPE) for all the models on the verification set and compares them to the results from the paper. This is useful for evaluating the performance of the models and seeing how they stack up against the benchmarks.
+This step computes the error metrics (RMSE, MAE, MAPE) for all the models on the verification set and compares them to the results from the paper. This is useful for evaluating the performance of the models and seeing how they stack up against the benchmarks. Results should be a table very similar to the one shown in the Results section above.
 
 Depends on step 10, or use the pre-trained models.
 
