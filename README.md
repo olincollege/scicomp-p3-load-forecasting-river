@@ -60,8 +60,8 @@ If you don't have `uv` installed and don't want to use it:
 
 Once you have the program running, you will be provided a list of steps to run. See below for what each step does.
 
-### Linux: run on the CPU
-If you're on Linux and are running into trouble with running on your GPU, you can force the usage of the CPU by opening `pyproject.toml`, removing the `-cu128` from lines 18 and 27, and replacing `cu128` with `cpu` on line 19, then running `uv sync` to update the dependencies. This will make the program run on the CPU, which should work on any machine, albeit more slowly. 
+### Troubleshooting: run on the CPU
+This project is intended to be run on an Nvidia GPU. If your machine does not have one, or if you are having trouble running on your GPU, you can force the usage of the CPU by opening `pyproject.toml`, removing the `-cu128` from lines 18 and 27, and replacing `cu128` with `cpu` on line 19, then running `uv sync` to update the dependencies. This will make the program run on the CPU, which should work on any machine, albeit more slowly. This project has been tested on GPU and CPU on two separate Windows and Linux machines, so it _should_ work anywhere. However, if you're still having trouble, then please seek me out. I don't want CUDA setup to be the reason that you can't run the project.
 
 ## Steps
 This project is split into several steps that can be run independently. This was done to make it easier to iterate on individual subsections of the project without having to run the entire pipeline every time. The steps are roughly in the order they are intended to be run and are categorized into data processing steps (steps 0-3), model training and eval (steps 10-12), and cross-comparison and plotting (steps 20-21). 
