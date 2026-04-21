@@ -6,10 +6,12 @@ import os
 import importlib
 
 def main():
+    # grab all the model files
     models_dir = "common/models"
     model_files = [f for f in os.listdir(models_dir) if f.endswith(".py") and f != "__init__.py"]
     results = []
     for model_file in model_files:
+        # correlate each model to its weight files
         model_name = model_file[:-3]  # remove .py extension
         module = importlib.import_module(f"common.models.{model_name}")
         model_class = module.model_class  # every model file should define a variable model_class that points to the model class defined in that file
@@ -20,11 +22,13 @@ def main():
             continue
         for file in weight_files:
             print(f"Found weight file for {model_name}: {file}")
+            # actually load the model and evaluate it on the validation set to get the metrics
             model = model_class.load_model(os.path.join("models", file))
             val_data = model.load_dataset("val")
             _, rmse, mae, mape = model.predict_and_get_metrics(val_data)
             results.append((file, rmse, mae, mape))
     
+    # also compare to the results from the paper
     results.append(("Benchmark (ISO-NE 1)", 85.12, 58.96, 0.4))
     results.append(("Benchmark (ISO-NE 2)", 85.31, 62.23, 0.46))
     

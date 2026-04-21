@@ -2,8 +2,6 @@
 Train any of the models in common.models on the training data, and save the resulting model to disk.
 """
 
-import os
-import importlib
 from common import ui
 
 def main():

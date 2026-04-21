@@ -11,6 +11,9 @@ import torch.nn as nn
 class OneDayLSTM(ForecastingModel):
     ModelInputData = list[float] # load at t-1 to load at t-24
     def __init__(self):
+        """
+        Initialize the model and set up the device.
+        """
         self.device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu" # type: ignore # there should always be an accelerator available, even if it's "cpu"
         print(f"Using {self.device} device")
 
@@ -40,6 +43,9 @@ class OneDayLSTM(ForecastingModel):
 
     @staticmethod
     def load_model(path: Optional[str] = None) -> "OneDayLSTM":
+        """
+        Load the model from disk, defaulting to the path "models/one_day_lstm.pth".
+        """
         if path is None:
             path = "models/one_day_lstm.pth"
         model = OneDayLSTM()
@@ -47,6 +53,11 @@ class OneDayLSTM(ForecastingModel):
         return model
     
     def load_dataset_from_file(self, file_path: str) -> list[tuple[ModelInputData, float]]:
+        """Load a dataset from the given CSV, and parse it to the form the model expects as input.
+        Expects a CSV with a datetime column and a load_mwh column, where datetime is in a format
+        that can be parsed by pandas, and load_mwh is a float representing the load in megawatt-hours at that datetime.
+        The returned sequence is a list of input-output pairs.
+        """
         try:
             df = pd.read_csv(file_path)
         except FileNotFoundError:
@@ -65,6 +76,10 @@ class OneDayLSTM(ForecastingModel):
         return data
     
     def train(self, train_data: Sequence[tuple[ModelInputData, float]], num_epochs: int = 1000, output_path: Optional[str] = None) -> None:
+        """
+        Train the model on the given training data, and save the resulting model to disk.
+        train_data is intended to be the output of load_dataset('train').
+        """
         X_train, y_train = zip(*train_data)
         X_train = torch.tensor(X_train, dtype=torch.float32).to(self.device)
         y_train = torch.tensor(y_train, dtype=torch.float32).unsqueeze(1).to(self.device)
@@ -85,6 +100,10 @@ class OneDayLSTM(ForecastingModel):
             self.save_model(output_path)
 
     def predict(self, test_data: Sequence[ModelInputData]) -> Sequence[float]:
+        """
+        Use the model to predict the load for the given test data, which is a sequence of ModelInputData.
+        Returns a sequence of predicted load values corresponding to each input in the test data.
+        """
         X_test = torch.tensor(test_data, dtype=torch.float32).to(self.device)
         self.model.eval()
         with torch.no_grad():

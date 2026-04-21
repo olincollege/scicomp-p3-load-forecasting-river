@@ -2,8 +2,6 @@
 Plot the predictions of a chosen model on the test set.
 """
 
-import os
-import importlib
 import matplotlib.pyplot as plt
 from common import ui
 import pandas as pd
@@ -26,7 +24,7 @@ def main():
     fig = plt.figure()
     plt.plot(test_df.index, test_df["load_mwh"], label="True Values")
     plt.plot(prediction_dates, predictions, label="Predictions")
-    fig.autofmt_xdate()
+    fig.autofmt_xdate() # make the x-axis labels more readable by rotating them and adjusting their alignment
     plt.xlabel("Datetime")
     plt.ylabel("Load (MWh)")
     plt.title(f"Predictions vs True Values for {model.__class__.__name__}")

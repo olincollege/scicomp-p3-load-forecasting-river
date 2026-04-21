@@ -12,6 +12,9 @@ from common.model import ForecastingModel
 class Only24HourANN(ForecastingModel):
     ModelInputData = list[float] # load at t-[1:24]
     def __init__(self):
+        """
+        Initialize the model and set up the device.
+        """
         self.device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu" #type: ignore # there should always be an accelerator available, even if it's "cpu"
         print(f"Using {self.device} device")
 
@@ -28,12 +31,18 @@ class Only24HourANN(ForecastingModel):
         self.model = model.to(self.device)
     
     def save_model(self, path: Optional[str] = None) -> None:
+        """
+        Save the model to disk.
+        """
         if path is None:
             path = "models/only_24h_ann.pth"
         torch.save(self.model.state_dict(), path)
     
     @staticmethod
     def load_model(path: Optional[str] = None) -> "Only24HourANN":
+        """
+        Load the model from disk, defaulting to the path "models/only_24h_ann.pth".
+        """
         if path is None:
             path = "models/only_24h_ann.pth"
         model = Only24HourANN()
@@ -41,6 +50,12 @@ class Only24HourANN(ForecastingModel):
         return model
     
     def load_dataset_from_file(self, file_path: str) -> list[tuple[ModelInputData, float]]:
+        """
+        Load a dataset from the given CSV, and parse it to the form the model expects as input.
+        Expects a CSV with a datetime column and a load_mwh column, where datetime is in a format
+        that can be parsed by pandas, and load_mwh is a float representing the load in megawatt-hours at that datetime.
+        The returned sequence is a list of input-output pairs.
+        """
         try:
             df = pd.read_csv(file_path)
         except FileNotFoundError:

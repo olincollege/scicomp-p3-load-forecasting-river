@@ -11,7 +11,10 @@ import torch.nn as nn
 class NaiveLSTM(ForecastingModel):
     ModelInputData = list[float] # load at t-1, load at t-2, load at t-3, load at t-4, load at t-24, day of week, hour of day
     def __init__(self):
-        self.device ="cpu"# torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
+        """
+        Initialize the model and set up the device.
+        """
+        self.device ="cpu" # this model runs into memory alloc issues on the gpu for some reason
         print(f"Using {self.device} device")
 
         # HACK: helper class: the lstm layer outputs a 1-length tuple of a tensor, we need to extract the tensor to pass it to the linear layer
@@ -34,12 +37,18 @@ class NaiveLSTM(ForecastingModel):
         self.model = model.to(self.device)
     
     def save_model(self, path: Optional[str] = None) -> None:
+        """
+        Save the model to disk.
+        """
         if path is None:
             path = "models/naive_lstm.pth"
         torch.save(self.model.state_dict(), path)
 
     @staticmethod
     def load_model(path: Optional[str] = None) -> "NaiveLSTM":
+        """
+        Load the model from disk, defaulting to the path "models/naive_lstm.pth".
+        """
         if path is None:
             path = "models/naive_lstm.pth"
         model = NaiveLSTM()
@@ -47,6 +56,12 @@ class NaiveLSTM(ForecastingModel):
         return model
     
     def load_dataset_from_file(self, file_path: str) -> list[tuple[ModelInputData, float]]:
+        """
+        Load a dataset from the given CSV, and parse it to the form the model expects as input.
+        Expects a CSV with a datetime column and a load_mwh column, where datetime is in a format
+        that can be parsed by pandas, and load_mwh is a float representing the load in megawatt-hours at that datetime.
+        The returned sequence is a list of input-output pairs.
+        """
         try:
             df = pd.read_csv(file_path)
         except FileNotFoundError:
@@ -73,6 +88,10 @@ class NaiveLSTM(ForecastingModel):
         return data
     
     def train(self, train_data: Sequence[tuple[ModelInputData, float]], num_epochs: int = 1000, output_path: Optional[str] = None) -> None:
+        """
+        Train the model on the given dataset for the specified number of epochs, and save the model to disk.
+        train_data is intended to be the output of load_dataset('train').
+        """
         X_train, y_train = zip(*train_data)
         X_train = torch.tensor(X_train, dtype=torch.float32).to(self.device)
         y_train = torch.tensor(y_train, dtype=torch.float32).unsqueeze(1).to(self.device)
@@ -93,6 +112,7 @@ class NaiveLSTM(ForecastingModel):
             self.save_model(output_path)
 
     def predict(self, test_data: Sequence[ModelInputData]) -> Sequence[float]:
+        """Predict the load for the given test data."""
         X_test = torch.tensor(test_data, dtype=torch.float32).to(self.device)
         self.model.eval()
         with torch.no_grad():
